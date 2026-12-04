@@ -1,2 +1,2 @@
 # Chalk-and-Talk
-Hackathon
+Hackathon competition
