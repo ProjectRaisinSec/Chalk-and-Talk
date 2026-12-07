@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chalk &amp; Talk Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=IM+Fell+English:ital@0;1&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful adventure, a revision notebook that became a game
+   IDEA: an old storybook and a treasure map lead into a lush cartoon forest
+   PICTURE: the game stage itself, framed like a notebook page
+   COLOUR and TYPE: cream paper, ink, forest green, ember red; Caveat, IM Fell English, Patrick Hand
+   LAYOUT: thin top bar with pet hunger, the stage below, visual-novel dialogue over the stage */
+:root{color-scheme:light dark;--bg:light-dark(#f3ecd9,#1f2a24);--ink:light-dark(#222,#ece6d6);--card:light-dark(#fffaf0,#2a3830);--line:light-dark(#cfc3a3,#4b5d52);--green:light-dark(#3f7d3a,#8fd08a);--accent:light-dark(#c4482f,#f08a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Patrick Hand",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:2px solid var(--ink);background:var(--card);border-radius:12px 14px 11px 15px;padding:6px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(3vw,12px);border-bottom:2px dashed var(--line)}
+h1{font:700 34px/1.05 Caveat,cursive;margin:0}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-left:auto}
+.meter{width:150px;height:16px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--green);transition:width .4s}
+.meter.low i{background:var(--accent)}
+.hud small{font-size:15px;white-space:nowrap}
+.hud button{min-height:38px;padding:2px 10px;font-size:15px}
+</style>
+<header>
+  <h1>Chalk &amp; Talk Quest</h1>
+  <div class="hud" id="hud" hidden>
+    <small id="petName">Biscuit</small>
+    <div class="meter" id="meter" aria-label="Pet food left"><i id="meterFill" style="width:50%"></i></div>
+    <small id="foodTxt">3.0 days of food</small>
+    <button id="demoBtn" aria-pressed="true">Test time (2h = 1 day): on</button>
+    <button id="charBtn">Characters</button>
+    <button id="teachBtn">Teacher view</button>
+  </div>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:14px max(3vw,10px) 30px}
+.stage{position:relative;border:2px solid var(--ink);border-radius:6px 10px 8px 12px;overflow:hidden;background:#f3ecd9;box-shadow:4px 5px 0 var(--line);container-type:inline-size}
+#cv{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none}
+.screen{position:absolute;inset:0;background:#f3ecd9 linear-gradient(#0000 31px,#d8ccae 32px) 0 0/32px 32px,linear-gradient(90deg,#0000 31px,#d8ccae 32px) 0 0/32px 32px;color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;text-align:center;overflow:auto;z-index:2}
+.screen h2{font:700 clamp(30px,5vw,48px)/1.05 Caveat,cursive;margin:0}
+.screen button{background:#fffaf0;color:#222;border-color:#222}
+/* character select: chalkboard with a film strip of sticky notes */
+.board{background:radial-gradient(ellipse at 40% 30%,#3a5a46,#25392e 70%,#1d2d24);color:#f4f1e6;border:clamp(8px,1.6cqi,16px) solid #7a5230;box-shadow:inset 0 0 0 3px #5a3a1e,inset 0 0 60px #0008;gap:clamp(6px,1.6cqi,14px);justify-content:flex-start;padding-top:clamp(10px,2.4cqi,24px)}
+.board::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background:radial-gradient(circle at 20% 70%,#ffffff22 0 8%,#0000 9%),radial-gradient(ellipse at 75% 25%,#ffffff1a 0 12%,#0000 13%),repeating-linear-gradient(170deg,#ffffff08 0 2px,#0000 2px 9px)}
+.chalk{font:700 clamp(18px,5.4cqi,52px)/1 Caveat,cursive;color:#f6f3ea;text-shadow:0 0 1px #fff,1px 1px 0 #ffffff55,-1px 0 2px #ffffff33;letter-spacing:.5px;position:relative}
+.chalk::after{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:3px;background:#f6f3ea;border-radius:3px;opacity:.7;transform:rotate(-.6deg)}
+.reel{display:flex;align-items:center;gap:clamp(4px,1cqi,10px);width:100%;max-width:100%;position:relative}
+.reelBtn{flex:none;min-height:0;height:clamp(32px,5cqi,44px);width:clamp(32px,5cqi,44px);padding:0;border-radius:50%;background:#f6f3ea!important;color:#222!important;font-size:18px}
+.film{flex:1;display:flex;gap:clamp(10px,2cqi,18px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#141414;padding:clamp(14px,3.4cqi,30px) clamp(8px,2cqi,18px);
+  border-radius:4px;box-shadow:0 10px 22px #0009;position:relative;
+  background-image:repeating-linear-gradient(90deg,#0000 0 10px,#e9e3d0 10px 24px,#0000 24px 34px),repeating-linear-gradient(90deg,#0000 0 10px,#e9e3d0 10px 24px,#0000 24px 34px);
+  background-size:100% clamp(7px,1.2cqi,11px);background-repeat:repeat-x;background-position:0 clamp(6px,1cqi,10px),0 calc(100% - clamp(6px,1cqi,10px));background-attachment:local}
+.film::-webkit-scrollbar{display:none}
+.frame{flex:0 0 auto;width:clamp(84px,23cqi,220px);aspect-ratio:3/4;background:#2b2b2b;border:2px solid #3d3d3d;display:grid;place-items:center;scroll-snap-align:center;border-radius:3px}
+.sticky{position:relative;width:86%;height:88%;padding:8px 6px 6px;border:0;border-radius:2px;background:var(--note);color:#222!important;
+  box-shadow:2px 6px 10px #0007,inset 0 -18px 20px -14px #0003;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;transition:transform .18s}
+.sticky:hover,.sticky:focus-visible{box-shadow:0 0 0 3px #f6f3ea,2px 8px 14px #0008}
+.sticky canvas{width:100%;height:auto;flex:1;min-height:0;object-fit:contain;aspect-ratio:auto}
+.sticky .tape{position:absolute;top:-9px;left:50%;width:46%;height:16px;transform:translateX(-50%) rotate(-3deg);background:#ffffffa8;box-shadow:0 1px 2px #0002}
+.who-name{font:700 clamp(13px,3cqi,28px)/1 Caveat,cursive}
+.board .sticky{background:var(--note)!important;color:#222!important;border:0!important}
+.sticky.locked{filter:saturate(.7) brightness(.72);cursor:not-allowed}
+.sticky.forSale canvas{filter:grayscale(1) brightness(.55) contrast(.9)}
+.sticky .price{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);background:#fdf6d8;color:#5a2a10;border:2px dashed #8a4a20;border-radius:6px;padding:4px 10px;font:700 clamp(11px,1.7cqi,16px)/1.25 system-ui,sans-serif;white-space:nowrap;box-shadow:2px 3px 0 #0003}
+.sticky.confirm .price{background:#ffe18a;border-style:solid}
+.sticky.current{outline:4px solid #f6f3ea;outline-offset:3px}
+.board .chalkBtn{position:absolute;top:clamp(8px,1.8cqi,18px);left:clamp(10px,2cqi,22px);z-index:3;background:transparent;color:#f6f3ea;border:2px dashed #f6f3eacc;border-radius:10px;padding:2px 12px;min-height:36px;font:700 clamp(15px,2.2cqi,22px)/1 Caveat,cursive;letter-spacing:.3px;text-shadow:0 0 1px #fff}
+.board .chalkBtn:hover{background:#ffffff14}
+@container (max-width:620px){.board .chalkBtn .lbl{display:none}.board .chalkBtn{padding:0 8px;min-height:28px}.board{gap:4px;padding-top:6px}.board .chalkNote{font-size:11px;margin:0}}
+@container (max-width:480px){.board .chalkNote{display:none}.board{overflow:hidden}}
+.sticky.locked small{font-size:clamp(11px,1.6cqi,14px);opacity:.8}
+.lock{width:55%;flex:1;min-height:0;fill:none;stroke:#f6f3ea;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14 3 6 2;filter:drop-shadow(0 0 1px #fff)}
+.sticky.locked .who-name{color:#f6f3ea;text-shadow:0 1px 2px #0006}
+.sticky.shake{animation:shake .4s}
+@keyframes shake{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
+.chalkNote{margin:0;font:600 clamp(12px,2.4cqi,22px)/1.2 Caveat,cursive;color:#e8e4d6}
+.tray{position:absolute;left:0;right:0;bottom:0;height:clamp(8px,1.6cqi,14px);background:linear-gradient(#8a5f38,#5a3a1e)}
+.screen input{font:inherit;font-size:20px;padding:6px 10px;border:2px solid #222;border-radius:10px;background:#fffaf0;color:#222;width:200px;text-align:center}
+.note{font-size:15px;opacity:.75}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<main>
+<div class="stage" id="stage">
+  <canvas id="cv" width="960" height="540" aria-label="Game world"></canvas>
+
+  <div class="screen board" id="scrChar">
+    <h2 class="chalk">Choose your character</h2>
+    <div class="reel">
+      <button class="reelBtn" id="reelPrev" aria-label="Previous character">&#9664;</button>
+      <div class="film" id="film">
+      <div class="frame"><button class="sticky pick" data-c="leeho" style="--note:#f7e26b;--tilt:-3deg"><i class="tape"></i><canvas width="540" height="810"></canvas><span class="who-name">Lee Ho</span></button></div>
+      <div class="frame"><button class="sticky pick" data-c="rissa" style="--note:#f6b3cf;--tilt:2.5deg"><i class="tape"></i><canvas width="540" height="810"></canvas><span class="who-name">Rissa</span></button></div>
+      <div class="frame"><button class="sticky locked" style="--note:#a9d3e8" data-lock="1" aria-label="Locked character 1"><i class="tape"></i><svg class="lock" viewBox="0 0 100 110" aria-hidden="true"><path d="M28 50 V34 a22 22 0 0 1 44 0 V50"/><rect x="18" y="50" width="64" height="48" rx="8"/><circle cx="50" cy="70" r="7"/><path d="M50 77 V88"/></svg><span class="who-name">???</span><small>Coming soon</small></button></div>
+      <div class="frame"><button class="sticky locked" style="--note:#b9e3a8" data-lock="2" aria-label="Locked character 2"><i class="tape"></i><svg class="lock" viewBox="0 0 100 110" aria-hidden="true"><path d="M28 50 V34 a22 22 0 0 1 44 0 V50"/><rect x="18" y="50" width="64" height="48" rx="8"/><circle cx="50" cy="70" r="7"/><path d="M50 77 V88"/></svg><span class="who-name">???</span><small>Coming soon</small></button></div>
+      <div class="frame"><button class="sticky locked" style="--note:#f3c08a" data-lock="3" aria-label="Locked character 3"><i class="tape"></i><svg class="lock" viewBox="0 0 100 110" aria-hidden="true"><path d="M28 50 V34 a22 22 0 0 1 44 0 V50"/><rect x="18" y="50" width="64" height="48" rx="8"/><circle cx="50" cy="70" r="7"/><path d="M50 77 V88"/></svg><span class="who-name">???</span><small>Coming soon</small></button></div>
+      </div>
+      <button class="reelBtn" id="reelNext" aria-label="Next character">&#9654;</button>
+    </div>
+    <p class="chalkNote" id="chalkNote">Everyone starts as Lee Ho. Unlock new characters later with the food you earn.</p>
+    <button id="charBack" class="chalkBtn" hidden aria-label="Back to the map">&larr;<span class="lbl"> Back to the map</span></button>
+    <div class="tray"></div>
+  </div>
+
+  <div class="screen" id="scrPet" hidden>
+    <h2>Your companion</h2>
+    <canvas id="dogPrev" width="600" height="360" style="width:200px;height:120px"></canvas>
+    <p style="margin:0">Your dachshund lives on the food you earn by finishing chapters.<br>Keep it fed for as long as you can!</p>
+    <label>Your name <input id="nameIn" placeholder="e.g. Zayn" maxlength="20"></label>
+    <label>Name your dog <input id="petIn" value="Biscuit" maxlength="14"></label>
+    <div class="row" style="justify-content:center"><button id="petBack">Back</button><button id="petNext">Start the adventure</button></div>
+  </div>
+
+<style>
+.splash{position:absolute;inset:0;overflow:hidden;cursor:pointer;z-index:6}
+.splash.leeho{background:linear-gradient(115deg,#2b2b2b 0 46%,#8e2a2a 46% 100%)}
+.splash.rissa{background:linear-gradient(115deg,#2f2540 0 46%,#8a5bb0 46% 100%)}
+.splash img{position:absolute;left:28%;top:6%;height:92%;transform:translateX(-50%) scale(1);transform-origin:50% 2%;animation:spZoom 1.1s cubic-bezier(.2,.8,.2,1) forwards;filter:drop-shadow(6px 8px 0 #0005)}
+@keyframes spZoom{to{transform:translateX(-50%) scale(2.2)}}
+.spName{position:absolute;right:5%;top:22%;font:700 clamp(46px,10vw,120px)/1 Caveat,cursive;color:#fff;text-shadow:4px 5px 0 #0007;transform:skewX(-8deg);animation:spSlam .35s .75s both}
+@keyframes spSlam{from{opacity:0;transform:translateX(90px) skewX(-8deg) scale(1.6)}to{opacity:1;transform:skewX(-8deg)}}
+.spQuote{position:absolute;right:5%;top:52%;max-width:46%;background:#fffaf0;color:#222;border:3px solid #222;border-radius:18px 22px 16px 24px;padding:10px 18px;font:700 clamp(22px,3.6vw,40px)/1.1 Caveat,cursive;box-shadow:5px 6px 0 #0006;animation:spPop .3s 1.15s both}
+@keyframes spPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+</style>
+  <div class="splash" id="splash" hidden aria-live="polite"><img id="spImg" alt=""><div class="spName" id="spName"></div><div class="spQuote" id="spQuote"></div></div>
+
+<style>
+/* visual-novel dialogue: portraits stand behind a rounded box with a name plate */
+.vn{position:absolute;inset:0;pointer-events:none;z-index:3}
+.vn{background:radial-gradient(ellipse at 50% 30%,#0000 30%,#0005 100%)}
+.por{position:absolute;bottom:0;height:88%;width:auto;transform-origin:50% 100%;transition:filter .25s,transform .25s;filter:drop-shadow(0 6px 10px #0006)}
+.por.half{height:64%;bottom:16%}
+.por.L{left:3%}.por.R{right:3%}
+.por.speak{transform:translateY(-3%) scale(1.06);filter:drop-shadow(0 6px 12px #0007)}
+.por.quiet{transform:translateY(4%) scale(.94);filter:brightness(.42) saturate(.6) drop-shadow(0 6px 10px #0006)}
+.spot{position:absolute;bottom:-8%;width:52%;height:115%;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse 50% 55% at 50% 55%,#fff6 0,#fff2 45%,#fff0 70%)}
+.spot.L{left:-8%}.spot.R{right:-8%}.spot.speak{opacity:1}
+.dlg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(900px,calc(100% - 20px));z-index:4;
+  background:linear-gradient(#fbfaf6,#ecebe4);color:#222;border:3px solid #c9b27a;border-radius:26px 26px 22px 22px;padding:22px 22px 12px;box-shadow:0 0 0 2px #6b5a3a,0 8px 22px #0006}
+.dlgIn{max-height:min(40cqi,420px);overflow:auto}
+.who{position:absolute;top:-19px;left:14px;padding:5px 30px 5px 16px;font:600 clamp(17px,2.4cqi,22px)/1.2 "Patrick Hand",sans-serif;color:#fff;letter-spacing:.3px;
+  background:linear-gradient(90deg,#5a1410,#a0321f 70%,#c8562b);border:2px solid #e2b866;border-radius:6px;clip-path:polygon(0 0,100% 0,93% 100%,0 100%);z-index:1}
+.who:empty{display:none}
+.txt{margin:4px 0 10px;font-size:clamp(16px,2.2cqi,20px);line-height:1.4}
+.txt b{color:#a0321f;font-weight:400}
+.opts{display:grid;gap:8px}
+.opts button.solo{justify-self:end;min-width:120px;text-align:center;background:linear-gradient(#a0321f,#7a2416);color:#fff;border-color:#5a1410}
+.copy{position:relative;margin:8px 0 4px;padding:4px 12px 6px 46px;background:#fffdf3 repeating-linear-gradient(#0000 0 29px,#a9cbe8 29px 30px);background-position:0 4px;border:1px solid #d9d2bd;border-radius:3px;box-shadow:2px 3px 0 #0001;font:600 21px/30px Caveat,cursive;color:#1d3c8f;overflow-x:auto}
+.copy::before{content:"";position:absolute;top:0;bottom:0;left:34px;width:2px;background:#e06a6a}
+.copy .ln{display:flex;justify-content:space-between;align-items:baseline;gap:14px;white-space:nowrap}
+.copy .ln i{font-style:normal;color:#c4282a;font-size:18px;white-space:nowrap}
+.copy .ln.ans span{border-bottom:3px double #1d3c8f;line-height:25px}
+.copy sup,.copy sub{font-size:65%}
+.petcard img{display:block;max-height:min(230px,34vh);max-width:100%;margin:0 auto 8px}
+.opts button.leave{background:transparent!important;border:1.5px dashed #9a8a6a!important;color:#5a4a2a!important;font-size:.88em;min-height:36px;box-shadow:none!important}
+.opts button{text-align:left;background:#fff;color:#222;border-color:#8c7b55;min-height:42px}
+.opts button.ok{background:#dcefd2}.opts button.no{background:#f6d5cc}
+.dlg .row input{font:inherit;font-size:18px;width:140px;padding:6px 10px;border:2px solid #8c7b55;border-radius:10px;background:#fff;color:#222}
+.fb{margin-top:8px;font-size:17px}.fb.ok{color:#2f6a2a}.fb.no{color:#b23b23}
+.card{background:#f3ecd9;border:2px dashed #9c8f6e;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:16px}
+.cardRow{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.cardRow>div{flex:1 1 220px}
+.fig2{display:block;width:min(270px,100%);height:auto;flex:none;background:#fffdf6;border:1px solid #d8ccae;border-radius:6px;margin:6px auto}
+</style>
+  <div class="vn" id="vn" hidden><div class="spot L" id="spL"></div><div class="spot R" id="spR"></div><img class="por L" id="pL" alt=""><img class="por R" id="pRi" alt="" hidden><canvas class="por R" id="pR" width="420" height="840"></canvas></div>
+  <div class="dlg" id="dlg" hidden role="dialog" aria-live="polite">
+    <div class="who" id="who"></div>
+    <div class="dlgIn" id="dlgIn"><div class="txt" id="txt"></div><div class="opts" id="opts"></div><div class="fb" id="fb"></div></div>
+  </div>
+
+<style>
+.pad{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:2px;opacity:.85;z-index:2}
+.pad.fine{display:none}
+@media (pointer:fine){.pad{display:none!important}}
+.pad button{min-height:0;padding:0;font-size:20px;background:#fffaf0;color:#222;border-color:#222}
+.talk{position:absolute;right:12px;bottom:12px;background:#fffaf0;color:#222;border-color:#222;font-size:20px;z-index:2}
+.toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fffaf0;color:#222;border:2px solid #222;border-radius:14px;padding:8px 16px;font-size:19px;box-shadow:3px 4px 0 #0003;white-space:nowrap;z-index:7}
+</style>
+  <div class="pad" id="pad" hidden>
+    <span></span><button data-k="up" aria-label="Up">&#8593;</button><span></span>
+    <button data-k="left" aria-label="Left">&#8592;</button><span></span><button data-k="right" aria-label="Right">&#8594;</button>
+    <span></span><button data-k="down" aria-label="Down">&#8595;</button><span></span>
+  </div>
+  <button class="talk" id="talkBtn" hidden>Talk</button>
+  <button class="talk" id="skipBtn" hidden style="top:12px;bottom:auto">Skip intro</button>
+  <div class="toast" id="toast" hidden></div>
+</div>
+<p class="note">Arrow keys or WASD to move, E or Space to talk. In the storybook, drag a page corner or click to turn. On the river and balloon rides: tap, click, Space or &uarr; to rise. Girder climb: &larr; &rarr; walk, &uarr; &darr; ladders, Space jumps. Slingshot: drag back from the pouch and let go, or &larr; &rarr; aim, &uarr; &darr; power, Space fires. Test time makes one game day pass in 2 real hours.</p>
+</main>
+
+<style>
+.tv{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:12px;z-index:9}
+.tv>div{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:12px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:18px}
+.tv h2{font:700 34px/1.05 Caveat,cursive;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+td.n,th.n{text-align:right}
+.log{font-size:15px;padding-left:18px}
+</style>
+<div class="tv" id="tv" hidden><div>
+  <h2>Teacher view</h2>
+  <div id="tvBody"></div>
+  <div class="row"><button id="copyBtn">Copy summary</button><button id="introBtn">Replay intro</button><button id="resetBtn">Reset game</button><button id="tvClose">Close</button></div>
+</div></div>
+
+<script src="game.js"></script>
+</body>
+</html>
