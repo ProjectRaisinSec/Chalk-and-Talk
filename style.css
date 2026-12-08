@@ -1,0 +1,147 @@
+/* Chalk & Talk Quest — Stage 1: shell */
+
+[hidden] { display: none !important; }
+
+* { box-sizing: border-box; }
+
+:root {
+  --chalk-green: #2e4a3a;
+  --wood: #7a5230;
+  --paper: #f7f2e5;
+  --dark: #3b2c1c;
+  --red: #8f2d2d;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: #1c2620;
+  font-family: "Patrick Hand", sans-serif;
+  color: #efe8d8;
+}
+
+/* ---- header + HUD ---- */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 8px 16px;
+  background: var(--wood);
+  border-bottom: 4px solid #4d331c;
+}
+
+h1 {
+  margin: 0;
+  font-family: "Caveat", cursive;
+  font-size: 30px;
+  color: #fff6e0;
+  text-shadow: 1px 1px 0 #3a2413;
+}
+
+#hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-left: auto;
+}
+
+.hud-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+}
+
+#food-meter {
+  display: inline-block;
+  width: 110px;
+  height: 14px;
+  border-radius: 7px;
+  background: #3a2a18;
+  border: 1.5px solid #2a1d0e;
+  overflow: hidden;
+}
+
+#food-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(#ffd873, #e8a93c);
+  transition: width .4s;
+}
+
+#test-toggle-wrap { cursor: pointer; user-select: none; }
+
+button {
+  min-height: 44px;
+  padding: 6px 14px;
+  font-family: "Patrick Hand", sans-serif;
+  font-size: 17px;
+  color: #2c1d0e;
+  background: #e9dcc0;
+  border: 2px solid #4d331c;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+button:hover { background: #f7eedb; }
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ffd873;
+  outline-offset: 2px;
+}
+
+/* ---- stage ---- */
+main {
+  display: flex;
+  justify-content: center;
+  padding: 14px;
+}
+
+#stage {
+  position: relative;
+  width: min(96vw, calc((100vh - 130px) * (16 / 9)));
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 6px solid #4d331c;
+  box-shadow: 0 10px 30px rgba(0,0,0,.5);
+  background: #000;
+}
+
+#game {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#overlay > * { pointer-events: auto; }
+
+/* ---- toast ---- */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  padding: 12px 20px;
+  background: #fff8e6;
+  color: var(--dark);
+  border: 3px solid var(--dark);
+  border-radius: 14px;
+  font-size: 18px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.4);
+  z-index: 50;
+}

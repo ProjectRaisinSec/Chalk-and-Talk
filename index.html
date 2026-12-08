@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chalk &amp; Talk Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Caveat:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Chalk &amp; Talk Quest</h1>
+  <div id="hud">
+    <span id="hud-pet" class="hud-item">🐾 <span id="hud-pet-name">Biscuit</span></span>
+    <span id="hud-food" class="hud-item">
+      <span id="food-meter" role="img" aria-label="food left"><span id="food-fill"></span></span>
+      <span id="hud-days">3.0 days of food</span>
+    </span>
+    <label id="test-toggle-wrap" class="hud-item">
+      <input type="checkbox" id="test-toggle">
+      Test time (2h = 1 day)
+    </label>
+    <button type="button" id="btn-characters">Characters</button>
+    <button type="button" id="btn-teacher">Teacher view</button>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="game" width="960" height="540"></canvas>
+    <div id="overlay" aria-live="polite"></div>
+  </div>
+</main>
+<div id="toast" hidden></div>
+<script src="content.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
